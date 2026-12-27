@@ -83,3 +83,6 @@ button:disabled{filter:saturate(.55)}
 .download-result{display:flex;align-items:center;justify-content:center;gap:6px;min-width:104px;padding:7px 9px;border:1px solid #8ce5c888;border-radius:7px;color:#d7fff0;background:linear-gradient(120deg,#17624f,#174a4a);font-size:9px;font-weight:800;white-space:nowrap}
 .download-result:hover{border-color:#b0ffe3;background:linear-gradient(120deg,#218366,#1c6262);box-shadow:0 0 17px #55c9a833}
 @media(max-width:480px){.download-result{min-width:0;padding:7px;font-size:8px}}
+
+.export-result .download-result{text-decoration:none}
+.export-result .download-result:focus-visible{outline:2px solid #a58fff;outline-offset:3px}
