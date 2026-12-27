@@ -68,3 +68,18 @@ button:disabled{filter:saturate(.55)}
 .studio-heading h1{font-weight:650;letter-spacing:-1.35px}
 .studio-heading h1 i{color:#c0b2ff;text-shadow:0 3px 28px #9274ff35}
 @media(max-width:760px){.brand{min-width:0}.brand-symbol{width:37px;height:37px}.brand-copy strong{font-size:15px}.brand-copy small{font-size:7px}}
+
+
+/* Draggable trim timeline */
+.sequence-track.is-editable{cursor crosshair;touch-action:none;user-select:none}
+.sequence-clip[role="slider"]{cursor:crosshair;touch-action:none;outline:none}
+.sequence-clip[role="slider"]:focus-visible{box-shadow:0 0 0 2px #a995ff88}
+.in-handle,.out-handle{appearance:none;padding:0;border:0;border-radius:3px;cursor:ew-resize;touch-action:none;width:12px;margin-left:-6px;background:linear-gradient(90deg,#9e8cff,#e0d8ff,#9e8cff);box-shadow:0 0 0 1px #17152c,0 0 13px #a995ffbb;z-index:6}
+.in-handle:before,.out-handle:before{content:'';position:absolute;left:3px;right:3px;top:50%;height:22px;transform:translateY(-50%);border-left:1px solid #fff;border-right:1px solid #fff}
+.in-handle:hover,.out-handle:hover{width:16px;margin-left:-8px;filter:brightness(1.2)}
+.sequence-playhead{pointer-events:none}
+.unselected-range{pointer-events:none}
+.sequence-title{pointer-events:none}
+.download-result{display:flex;align-items:center;justify-content:center;gap:6px;min-width:104px;padding:7px 9px;border:1px solid #8ce5c888;border-radius:7px;color:#d7fff0;background:linear-gradient(120deg,#17624f,#174a4a);font-size:9px;font-weight:800;white-space:nowrap}
+.download-result:hover{border-color:#b0ffe3;background:linear-gradient(120deg,#218366,#1c6262);box-shadow:0 0 17px #55c9a833}
+@media(max-width:480px){.download-result{min-width:0;padding:7px;font-size:8px}}
