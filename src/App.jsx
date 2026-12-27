@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
-import { fetchFile, toBlobURL } from '@ffmpeg/util'
+import { toBlobURL } from '@ffmpeg/util'
 import { Activity, ArrowDownToLine, Check, ChevronRight, FileVideo, Film, FolderOpen, Gauge, HardDrive, LoaderCircle, Maximize2, Pause, Play, Scissors, Settings2, Volume2, X, Zap } from 'lucide-react'
 
 const formatTime = (value) => {
@@ -139,42 +139,56 @@ export default function App() {
     setBusy(true)
     setProgress(0)
     setOutput(null)
-    const inputName = 'saras-source.mp4'
+    const inputName = '/saras-input/saras-source.mp4'
+    const inputDir = '/saras-input'
     const outputName = 'saras-result.mp4'
     let engine
+    let inputMounted = false
     try {
       engine = await ensureEngine()
-      for (const name of [inputName, outputName]) {
-        try { await engine.deleteFile(name) } catch { /* arquivo ainda não existe */ }
-      }
-      setStatus('Lendo arquivo de origem')
-      await engine.writeFile(inputName, await fetchFile(file))
+      try { await engine.deleteFile(outputName) } catch { /* arquivo ainda não existe */ }
+      try { await engine.deleteDir(inputDir) } catch { /* diretório ainda não existe */ }
+
+      setStatus(file.size >= 150 * 1024 * 1024 ? 'Preparando leitura direta do arquivo grande' : 'Preparando arquivo de origem')
+      await engine.createDir(inputDir)
+      const mountedFile = new File([file], 'saras-source.mp4', { type: file.type || 'video/mp4' })
+      const mounted = await engine.mount('WORKERFS', { files: [mountedFile] }, inputDir)
+      if (!mounted) throw new Error('O mecanismo atual não oferece leitura direta de arquivos grandes. Atualize a página e tente novamente.')
+      inputMounted = true
+
       const mapping = ['-map', '0:v:0', '-map', '0:a:0?']
       const commonOutput = [...mapping, '-pix_fmt', 'yuv420p', '-movflags', '+faststart']
       const args = mode === 'cut'
-        ? ['-i', inputName, '-ss', String(start), '-t', String(end - start), ...commonOutput, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-avoid_negative_ts', 'make_zero', '-f', 'mp4', '-y', outputName]
-        : ['-i', inputName, ...commonOutput, '-c:v', 'libx264', '-preset', 'fast', '-crf', quality === 'small' ? '28' : quality === 'high' ? '23' : '26', '-c:a', 'aac', '-b:a', quality === 'small' ? '96k' : '128k', '-y', outputName]
+        ? ['-i', inputName, '-ss', String(start), '-t', String(end - start), ...commonOutput, '-c:v', 'libx264', '-preset', 'ultrafast', '-threads', '2', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-avoid_negative_ts', 'make_zero', '-f', 'mp4', '-y', outputName]
+        : ['-i', inputName, ...commonOutput, '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '2', '-crf', quality === 'small' ? '28' : quality === 'high' ? '23' : '26', '-c:a', 'aac', '-b:a', quality === 'small' ? '96k' : '128k', '-max_muxing_queue_size', '1024', '-y', outputName]
 
-      setStatus(mode === 'cut' ? 'Renderizando o trecho selecionado' : 'Otimizando o arquivo de vídeo')
+      setStatus(mode === 'cut' ? 'Renderizando o trecho selecionado' : 'Comprimindo vídeo em leitura direta')
       const exitCode = await engine.exec(args)
       if (exitCode !== 0) throw new Error('O codificador encerrou com código ' + exitCode + '.')
       const data = await engine.readFile(outputName)
       if (!data?.byteLength) throw new Error('O arquivo final foi gerado vazio.')
-      const blob = new Blob([data], { type: 'video/mp4' })
+      const blob = new Blob([data.buffer], { type: 'video/mp4' })
       const resultUrl = URL.createObjectURL(blob)
       const suffix = mode === 'cut' ? '_cortado' : '_comprimido'
       const finishedFile = { url: resultUrl, size: blob.size, name: cleanName(file.name) + suffix + '.mp4' }
       setOutput(finishedFile)
       setProgress(100)
-      setStatus('Exportação concluída')
+      setStatus(blob.size < file.size ? 'Exportação concluída · arquivo menor' : 'Exportação concluída · resultado não ficou menor')
     } catch (error) {
       console.error('SARAS CUT:', error)
-      setStatus(error?.message || 'Falha ao processar o vídeo. Tente novamente.')
+      const message = String(error?.message || error || '')
+      if (/memory|allocation|out of bounds|abort\(\)/i.test(message)) {
+        setStatus('O navegador ficou sem memória durante a exportação. Feche outras abas e tente novamente; o arquivo original não foi alterado.')
+      } else {
+        setStatus(message || 'Falha ao processar o vídeo. Tente novamente.')
+      }
     } finally {
       if (engine) {
-        for (const name of [inputName, outputName]) {
-          try { await engine.deleteFile(name) } catch { /* limpeza best-effort */ }
+        if (inputMounted) {
+          try { await engine.unmount(inputDir) } catch { /* limpeza best-effort */ }
         }
+        try { await engine.deleteFile(outputName) } catch { /* limpeza best-effort */ }
+        try { await engine.deleteDir(inputDir) } catch { /* limpeza best-effort */ }
       }
       setBusy(false)
     }
