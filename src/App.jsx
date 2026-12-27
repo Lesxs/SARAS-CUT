@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { toBlobURL } from '@ffmpeg/util'
+import ExtraTools from './ExtraTools.jsx'
 import { Activity, ArrowDownToLine, Check, ChevronRight, FileVideo, Film, FolderOpen, Gauge, HardDrive, LoaderCircle, Maximize2, Pause, Play, Scissors, Settings2, Volume2, X, Zap } from 'lucide-react'
 
 const formatTime = (value) => {
@@ -30,6 +31,7 @@ export default function App() {
   const [output, setOutput] = useState(null)
   const [dragging, setDragging] = useState(false)
   const [metadataError, setMetadataError] = useState('')
+  const [activeTool, setActiveTool] = useState(null)
   const videoRef = useRef(null)
   const inputRef = useRef(null)
   const ffmpegRef = useRef(null)
@@ -248,6 +250,8 @@ export default function App() {
           <div className="rail-label">FERRAMENTAS</div>
           <button onClick={() => changeMode('cut')} className={'rail-item ' + (mode === 'cut' ? 'current' : '')}><Scissors size={17} /><span>Cortar</span></button>
           <button onClick={() => changeMode('compress')} className={'rail-item ' + (mode === 'compress' ? 'current' : '')}><Gauge size={17} /><span>Comprimir</span></button>
+          <button onClick={() => setActiveTool('image')} className={'rail-item ' + (activeTool === 'image' ? 'current' : '')}><FileVideo size={17} /><span>Comprimir imagem</span></button>
+          <button onClick={() => setActiveTool('merge')} className={'rail-item ' + (activeTool === 'merge' ? 'current' : '')}><Film size={17} /><span>Unir vídeos</span></button>
           <div className="rail-bottom"><div className="privacy-mark"><Zap size={15} /></div><div><b>No seu dispositivo</b><small>O vídeo é processado no navegador.</small></div></div>
         </aside>
 
@@ -306,6 +310,7 @@ export default function App() {
         </section>
       </div>
       <input ref={inputRef} className="visually-hidden" type="file" accept="video/mp4,.mp4" onChange={(event) => { loadFile(event.target.files?.[0]); event.target.value = '' }} />
+      <ExtraTools activeTool={activeTool} onClose={() => setActiveTool(null)} />
     </main>
   )
 }
