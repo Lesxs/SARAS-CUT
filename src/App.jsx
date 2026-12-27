@@ -38,26 +38,55 @@ export default function App() {
     ffmpegRef.current=ffmpeg; setEngineReady(true); return ffmpeg
   }
   const exportVideo = async () => {
-    if(!file || busy) return
-    if(mode==='cut' && (end<=start || end-start<0.1)){setStatus('Defina um intervalo válido para o corte.');return}
-    setBusy(true); setProgress(0); setStatus('Inicializando processamento…')
+    if (!file || busy) return
+    if (mode === 'cut' && (end <= start || end - start < 0.1)) {
+      setStatus('Defina um intervalo válido para o corte.')
+      return
+    }
+    if (!duration || !Number.isFinite(duration)) {
+      setStatus('Aguarde o carregamento das informações do vídeo.')
+      return
+    }
+
+    setBusy(true)
+    setProgress(0)
+    setStatus('Inicializando processamento…')
+    const input = 'source.mp4'
+    const outputName = 'saras-cut-export.mp4'
+    let ff
     try {
-      const ff=await ensureEngine()
-      const ext='mp4', input='source.mp4', outputName='saras-cut-export.mp4'
+      ff = await ensureEngine()
+      for (const name of [input, outputName]) {
+        try { await ff.deleteFile(name) } catch { /* arquivo ainda não existe */ }
+      }
       await ff.writeFile(input, await fetchFile(file))
-      const args = mode==='cut'
-        ? ['-ss',String(start),'-i',input,'-t',String(end-start),'-map','0:v:0?','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','20','-c:a','aac','-b:a','160k','-movflags','+faststart',outputName]
-        : ['-i',input,'-map','0:v:0?','-map','0:a:0?','-c:v','libx264','-preset','medium','-crf',quality==='small'?'28':quality==='high'?'23':'26','-c:a','aac','-b:a',quality==='small'?'96k':'128k','-movflags','+faststart',outputName]
-      setStatus(mode==='cut'?'Cortando e exportando MP4…':'Comprimindo vídeo…')
-      await ff.exec(args)
-      const data=await ff.readFile(outputName)
-      const blob=new Blob([data.buffer],{type:'video/mp4'}), resultUrl=URL.createObjectURL(blob)
-      if(output?.url) URL.revokeObjectURL(output.url)
-      setOutput({url:resultUrl,size:blob.size,name:file.name.replace(/\.mp4$/i,'')+(mode==='cut'?'_cortado':'_comprimido')+'.mp4'})
-      setProgress(100); setStatus('Exportação concluída')
-      await ff.deleteFile(input); await ff.deleteFile(outputName)
-    } catch(e) { console.error(e); setStatus('Não foi possível processar. Tente novamente ou use um vídeo menor.'); }
-    finally {setBusy(false)}
+      const common = ['-map', '0:v:0', '-map', '0:a:0?', '-pix_fmt', 'yuv420p', '-movflags', '+faststart']
+      const args = mode === 'cut'
+        ? ['-ss', String(start), '-i', input, '-t', String(end - start), ...common, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', outputName]
+        : ['-i', input, ...common, '-c:v', 'libx264', '-preset', 'medium', '-crf', quality === 'small' ? '28' : quality === 'high' ? '23' : '26', '-c:a', 'aac', '-b:a', quality === 'small' ? '96k' : '128k', outputName]
+
+      setStatus(mode === 'cut' ? 'Cortando e exportando MP4…' : 'Comprimindo vídeo…')
+      const exitCode = await ff.exec(args)
+      if (exitCode !== 0) throw new Error('FFmpeg encerrou com código ' + exitCode)
+
+      const data = await ff.readFile(outputName)
+      if (!data?.byteLength) throw new Error('O arquivo exportado ficou vazio')
+      const blob = new Blob([data], { type: 'video/mp4' })
+      const resultUrl = URL.createObjectURL(blob)
+      setOutput({ url: resultUrl, size: blob.size, name: file.name.replace(/\\.mp4$/i, '') + (mode === 'cut' ? '_cortado' : '_comprimido') + '.mp4' })
+      setProgress(100)
+      setStatus('Exportação concluída')
+    } catch (e) {
+      console.error('SARAS CUT export error:', e)
+      setStatus('Falha ao processar. Verifique o vídeo ou tente um arquivo menor.')
+    } finally {
+      if (ff) {
+        for (const name of [input, outputName]) {
+          try { await ff.deleteFile(name) } catch { /* limpeza best-effort */ }
+        }
+      }
+      setBusy(false)
+    }
   }
   const download = () => { if(!output)return; const a=document.createElement('a');a.href=output.url;a.download=output.name;a.click() }
   const chooseMode = (m) => {setMode(m);setStatus(m==='cut'?'Selecione o trecho que deseja manter':'Ajuste a compressão e exporte')}
@@ -85,7 +114,7 @@ export default function App() {
         <div className="page-heading"><div><div className="eyebrow">ESTÚDIO DE EDIÇÃO <span> / </span> NOVO PROJETO</div><h1>Seu vídeo, <em>do seu jeito.</em></h1><p>Edite, recorte e otimize seus arquivos MP4 em um só lugar.</p></div><div className="heading-chip"><Sparkles size={15}/> EDIÇÃO SIMPLIFICADA</div></div>
 
         {!file ? <div className={'upload-zone glass '+(drag?'dragging':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);loadFile(e.dataTransfer.files?.[0])}}>
-          <input ref={inputRef} type="file" accept="video/mp4,.mp4" hidden onChange={e=>loadFile(e.target.files?.[0])}/>
+          <input ref={inputRef} type="file" accept="video/mp4,.mp4" hidden onChange={e=>{loadFile(e.target.files?.[0]);e.target.value=''}}/>
           <div className="upload-art"><div className="upload-ring"><FolderUp size={32}/></div><span className="art-spark s1">✦</span><span className="art-spark s2">✧</span></div>
           <h2>Comece importando seu vídeo</h2><p>Arraste seu arquivo MP4 para cá ou selecione no computador.</p>
           <button className="primary-btn" onClick={()=>inputRef.current?.click()}><FolderUp size={17}/> Selecionar vídeo</button>
@@ -105,7 +134,7 @@ export default function App() {
               <div className="panel-head"><div><span className="panel-kicker">FERRAMENTAS</span><h3>{mode==='cut'?'Cortar vídeo':'Comprimir vídeo'}</h3></div><div className="tool-icon">{mode==='cut'?<Scissors size={18}/>:<Gauge size={18}/>}</div></div>
               <div className="mode-tabs"><button className={mode==='cut'?'on':''} onClick={()=>chooseMode('cut')}><Scissors size={15}/> Corte</button><button className={mode==='compress'?'on':''} onClick={()=>chooseMode('compress')}><Gauge size={15}/> Compressão</button></div>
               {mode==='cut'?<div className="tool-content"><p className="tool-description">Defina o ponto inicial e final. O trecho selecionado será exportado em um novo MP4.</p><label className="field-label">INÍCIO DO CORTE <b>{fmt(start)}</b></label><input className="full-range" type="range" min="0" max={duration||1} step=".1" value={start} onChange={e=>{const n=Number(e.target.value);setStart(Math.min(n,end-.1));}}/><label className="field-label second">FIM DO CORTE <b>{fmt(end)}</b></label><input className="full-range" type="range" min="0" max={duration||1} step=".1" value={end} onChange={e=>setEnd(Math.max(Number(e.target.value),start+.1))}/><div className="selection-summary"><span>Trecho selecionado</span><strong>{fmt(Math.max(0,end-start))}</strong></div></div>:<div className="tool-content"><p className="tool-description">Reduza o tamanho do arquivo com codificação H.264. Maior compressão pode reduzir detalhes da imagem.</p><label className="field-label">PERFIL DE COMPRESSÃO</label><div className="quality-options"><button className={quality==='high'?'chosen':''} onClick={()=>setQuality('high')}><b>Alta qualidade</b><small>CRF 23 · arquivo maior</small></button><button className={quality==='balanced'?'chosen':''} onClick={()=>setQuality('balanced')}><b>Equilibrado</b><small>CRF 26 · recomendado</small></button><button className={quality==='small'?'chosen':''} onClick={()=>setQuality('small')}><b>Arquivo menor</b><small>CRF 28 · mais compressão</small></button></div></div>}
-              <div className="tool-footer"><div className="file-meta"><FileVideo size={16}/><div><b>{file.name}</b><small>{sizeFmt(file.size)} · MP4</small></div></div><button className="change-file" onClick={()=>inputRef.current?.click()}>Trocar</button><input ref={inputRef} type="file" accept="video/mp4,.mp4" hidden onChange={e=>loadFile(e.target.files?.[0])}/></div>
+              <div className="tool-footer"><div className="file-meta"><FileVideo size={16}/><div><b>{file.name}</b><small>{sizeFmt(file.size)} · MP4</small></div></div><button className="change-file" onClick={()=>inputRef.current?.click()}>Trocar</button><input ref={inputRef} type="file" accept="video/mp4,.mp4" hidden onChange={e=>{loadFile(e.target.files?.[0]);e.target.value=''}}/></div>
               <button className="export-btn" disabled={busy} onClick={exportVideo}>{busy?<><LoaderCircle className="spin" size={17}/> Processando…</>:<><ArrowDownToLine size={17}/> {mode==='cut'?'Exportar corte':'Comprimir e exportar'}</>}</button>
               {busy&&<div className="progress-wrap"><div className="progress-track"><div style={{width:progress+'%'}}/></div><span>{progress}%</span></div>}
               {output&&<div className="result-box"><div className="result-check"><Check size={16}/></div><div className="result-info"><b>Arquivo pronto</b><small>{output.name} · {sizeFmt(output.size)}</small></div><button onClick={download} className="download-btn"><ArrowDownToLine size={16}/> Baixar</button></div>}
