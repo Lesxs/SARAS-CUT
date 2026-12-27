@@ -96,8 +96,8 @@ export default function App() {
     loadingRef.current = (async () => {
       setStatus('Preparando o mecanismo de vídeo')
       const mirrors = [
-        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd',
-        'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd',
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm',
+        'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm',
       ]
       let lastError
       for (const base of mirrors) {
