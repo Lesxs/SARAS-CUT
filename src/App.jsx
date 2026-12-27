@@ -34,6 +34,7 @@ export default function App() {
   const inputRef = useRef(null)
   const ffmpegRef = useRef(null)
   const loadingRef = useRef(null)
+  const timelineDragRef = useRef(null)
 
   useEffect(() => () => {
     if (videoUrl) URL.revokeObjectURL(videoUrl)
@@ -151,7 +152,7 @@ export default function App() {
       const mapping = ['-map', '0:v:0', '-map', '0:a:0?']
       const commonOutput = [...mapping, '-pix_fmt', 'yuv420p', '-movflags', '+faststart']
       const args = mode === 'cut'
-        ? ['-ss', String(start), '-i', inputName, '-t', String(end - start), ...commonOutput, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-y', outputName]
+        ? ['-i', inputName, '-ss', String(start), '-t', String(end - start), ...commonOutput, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-avoid_negative_ts', 'make_zero', '-f', 'mp4', '-y', outputName]
         : ['-i', inputName, ...commonOutput, '-c:v', 'libx264', '-preset', 'fast', '-crf', quality === 'small' ? '28' : quality === 'high' ? '23' : '26', '-c:a', 'aac', '-b:a', quality === 'small' ? '96k' : '128k', '-y', outputName]
 
       setStatus(mode === 'cut' ? 'Renderizando o trecho selecionado' : 'Otimizando o arquivo de vídeo')
@@ -196,6 +197,30 @@ export default function App() {
 
   const progressPosition = duration ? current / duration * 100 : 0
   const selectedDuration = Math.max(0, end - start)
+
+  const timelineTimeFromPointer = (event) => {
+    const track = event.currentTarget.getBoundingClientRect()
+    if (!track.width || !duration) return 0
+    return Math.max(0, Math.min(duration, ((event.clientX - track.left) / track.width) * duration))
+  }
+  const handleTimelinePointerDown = (event) => {
+    if (mode !== 'cut' || !duration) return
+    const handle = event.target.closest('[data-trim-handle]')?.dataset.trimHandle
+    timelineDragRef.current = handle || 'playhead'
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    const value = timelineTimeFromPointer(event)
+    if (handle === 'start') setStart(Math.min(value, Math.max(0, end - 0.1)))
+    else if (handle === 'end') setEnd(Math.max(value, Math.min(duration, start + 0.1)))
+    else seek(value)
+  }
+  const handleTimelinePointerMove = (event) => {
+    if (!timelineDragRef.current) return
+    const value = timelineTimeFromPointer(event)
+    if (timelineDragRef.current === 'start') setStart(Math.min(value, Math.max(0, end - 0.1)))
+    else if (timelineDragRef.current === 'end') setEnd(Math.max(value, Math.min(duration, start + 0.1)))
+    else seek(value)
+  }
+  const stopTimelineDrag = () => { timelineDragRef.current = null }
 
   return (
     <main className="app-shell">
