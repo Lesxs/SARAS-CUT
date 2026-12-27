@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile, toBlobURL } from '@ffmpeg/util'
-import { Activity, ArrowDownToLine, Check, ChevronRight, Clapperboard, FileVideo, Film, FolderOpen, Gauge, HardDrive, LoaderCircle, Maximize2, Pause, Play, Scissors, Settings2, Volume2, X, Zap } from 'lucide-react'
+import { Activity, ArrowDownToLine, Check, ChevronRight, FileVideo, Film, FolderOpen, Gauge, HardDrive, LoaderCircle, Maximize2, Pause, Play, Scissors, Settings2, Volume2, X, Zap } from 'lucide-react'
 
 const formatTime = (value) => {
   if (!Number.isFinite(value) || value < 0) return '00:00'
@@ -24,7 +24,7 @@ export default function App() {
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [status, setStatus] = useState('Aguardando mídia')
+  const [status, setStatus] = useState('Nenhum vídeo aberto')
   const [mode, setMode] = useState('cut')
   const [quality, setQuality] = useState('balanced')
   const [output, setOutput] = useState(null)
@@ -61,7 +61,7 @@ export default function App() {
     setMetadataError('')
     setOutput(null)
     setProgress(0)
-    setStatus('Carregando informações do vídeo')
+    setStatus('Lendo informações do vídeo')
   }
 
   const handleMetadata = () => {
@@ -75,7 +75,7 @@ export default function App() {
     setDuration(value)
     setEnd(value)
     setMetadataError('')
-    setStatus('Mídia pronta para edição')
+    setStatus('Vídeo pronto')
   }
 
   const handleVideoError = () => {
@@ -203,34 +203,34 @@ export default function App() {
       <div className="ambient ambient-two" />
       <header className="topbar">
         <a className="brand" href="#" aria-label="SARAS CUT início">
-          <span className="brand-symbol"><Clapperboard size={20} strokeWidth={1.8} /></span>
-          <span className="brand-copy"><strong>SARAS<span>CUT</span></strong><small>POST-PRODUCTION / 01</small></span>
+          <span className="brand-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><path d="M7 13V7h10M23 7h10v10M33 27v6H23M17 33H7V23" /><path d="M12 26 27 11M14 14h5M26 26h-5" /></svg></span>
+          <span className="brand-copy"><strong>SARAS<span className="brand-cut">CUT</span></strong><small>VIDEO WORKSHOP</small></span>
         </a>
         <div className="session-status"><span className="live-indicator" />{status}</div>
-        <div className="top-actions"><span className="local-tag"><HardDrive size={14} /> LOCAL WORKFLOW</span><button className="header-icon" aria-label="Informações do projeto" title="Processamento local"><Activity size={17} /></button></div>
+        <div className="top-actions"><span className="local-tag"><HardDrive size={14} /> PROCESSAMENTO LOCAL</span><button className="header-icon" aria-label="Informações do projeto" title="Processamento local"><Activity size={17} /></button></div>
       </header>
 
       <div className="workspace">
         <aside className="rail">
-          <div className="rail-label">WORKSPACE</div>
+          <div className="rail-label">PROJETO</div>
           <button className="rail-item active"><Film size={17} /><span>Editor</span><i>01</i></button>
           <div className="rail-rule" />
-          <div className="rail-label">TOOLS</div>
-          <button onClick={() => changeMode('cut')} className={'rail-item ' + (mode === 'cut' ? 'current' : '')}><Scissors size={17} /><span>Trim</span></button>
-          <button onClick={() => changeMode('compress')} className={'rail-item ' + (mode === 'compress' ? 'current' : '')}><Gauge size={17} /><span>Compress</span></button>
-          <div className="rail-bottom"><div className="privacy-mark"><Zap size={15} /></div><div><b>On-device</b><small>Seus arquivos não saem do navegador.</small></div></div>
+          <div className="rail-label">FERRAMENTAS</div>
+          <button onClick={() => changeMode('cut')} className={'rail-item ' + (mode === 'cut' ? 'current' : '')}><Scissors size={17} /><span>Cortar</span></button>
+          <button onClick={() => changeMode('compress')} className={'rail-item ' + (mode === 'compress' ? 'current' : '')}><Gauge size={17} /><span>Comprimir</span></button>
+          <div className="rail-bottom"><div className="privacy-mark"><Zap size={15} /></div><div><b>No seu dispositivo</b><small>O vídeo é processado no navegador.</small></div></div>
         </aside>
 
         <section className="studio">
           <div className="studio-heading">
-            <div><div className="breadcrumb">SARAS CUT <ChevronRight size={12} /> WORKSPACE <ChevronRight size={12} /> <span>{file ? 'EDITING' : 'NEW SESSION'}</span></div><h1>Make every frame <i>count.</i></h1><p>Um espaço preciso e direto para trabalhar seus arquivos MP4.</p></div>
+            <div><div className="breadcrumb">SARAS CUT <ChevronRight size={12} /> WORKSPACE <ChevronRight size={12} /> <span>{file ? 'EM EDIÇÃO' : 'NOVO PROJETO'}</span></div><h1>Edição de vídeo, <i>sem excessos.</i></h1><p>Corte e comprima seus vídeos com processamento local.</p></div>
             <div className="project-index"><span>PROJECT</span><b>SC—001</b></div>
           </div>
 
           {!file ? (
             <div className={'import-panel ' + (dragging ? 'is-dragging' : '')} onDragOver={(event) => { event.preventDefault(); setDragging(true) }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }} onDrop={(event) => { event.preventDefault(); setDragging(false); loadFile(event.dataTransfer.files?.[0]) }}>
               <div className="import-grid" />
-              <div className="import-content"><div className="import-icon"><FolderOpen size={28} strokeWidth={1.5} /><span /></div><div className="micro-label">MEDIA INPUT / MP4</div><h2>Traga sua mídia para o estúdio.</h2><p>Arraste um arquivo para esta área ou procure no seu dispositivo.</p><button className="primary-button" onClick={() => inputRef.current?.click()}><FolderOpen size={16} /> Selecionar arquivo <ChevronRight size={15} /></button><div className="import-specs"><span>MP4 CONTAINER</span><b>•</b><span>LOCAL PROCESSING</span><b>•</b><span>NO UPLOAD</span></div></div>
+              <div className="import-content"><div className="import-icon"><FolderOpen size={28} strokeWidth={1.5} /><span /></div><div className="micro-label">ABRIR ARQUIVO / MP4</div><h2>Abra um vídeo para começar.</h2><p>Solte seu arquivo MP4 aqui ou selecione no computador.</p><button className="primary-button" onClick={() => inputRef.current?.click()}><FolderOpen size={16} /> Selecionar arquivo <ChevronRight size={15} /></button><div className="import-specs"><span>ARQUIVO MP4</span><b>•</b><span>PROCESSAMENTO LOCAL</span><b>•</b><span>SEM ENVIO</span></div></div>
               <div className="import-corner corner-tl" /><div className="import-corner corner-br" />
             </div>
           ) : (
@@ -238,9 +238,9 @@ export default function App() {
               {metadataError && <div className="notice-error">{metadataError}</div>}
               <div className="editor-layout">
                 <section className="monitor-panel panel">
-                  <div className="panel-heading"><div><span className="section-index">01 / MONITOR</span><h2>Preview monitor</h2></div><button className="text-button" onClick={() => { if (videoRef.current) videoRef.current.pause(); setFile(null); setVideoUrl(''); setDuration(0); setOutput(null); setStatus('Aguardando mídia') }}><X size={14} /> Remover mídia</button></div>
+                  <div className="panel-heading"><div><span className="section-index">01 / MONITOR</span><h2>Pré-visualização</h2></div><button className="text-button" onClick={() => { if (videoRef.current) videoRef.current.pause(); setFile(null); setVideoUrl(''); setDuration(0); setOutput(null); setStatus('Nenhum vídeo aberto') }}><X size={14} /> Remover mídia</button></div>
                   <div className="monitor-frame">
-                    <div className="monitor-topline"><span>INPUT / SOURCE</span><span>MP4 · {duration ? formatTime(duration) : 'READING'}</span></div>
+                    <div className="monitor-topline"><span>VÍDEO ORIGINAL</span><span>MP4 · {duration ? formatTime(duration) : 'READING'}</span></div>
                     <video ref={videoRef} src={videoUrl} onLoadedMetadata={handleMetadata} onError={handleVideoError} onTimeUpdate={() => setCurrent(videoRef.current?.currentTime || 0)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
                     <button className="monitor-play" aria-label={playing ? 'Pausar' : 'Reproduzir'} onClick={() => videoRef.current?.paused ? videoRef.current.play() : videoRef.current.pause()}>{playing ? <Pause size={22} /> : <Play size={22} fill="currentColor" />}</button>
                     <div className="monitor-time">{formatTime(current)} <span>/</span> {formatTime(duration)}</div>
@@ -250,29 +250,29 @@ export default function App() {
                 </section>
 
                 <section className="inspector-panel panel">
-                  <div className="panel-heading"><div><span className="section-index">02 / INSPECTOR</span><h2>Export controls</h2></div><Settings2 size={17} className="heading-utility" /></div>
+                  <div className="panel-heading"><div><span className="section-index">02 / INSPECTOR</span><h2>Exportação</h2></div><Settings2 size={17} className="heading-utility" /></div>
                   <div className="mode-switch"><button className={mode === 'cut' ? 'selected' : ''} onClick={() => changeMode('cut')}><Scissors size={14} /> Trim</button><button className={mode === 'compress' ? 'selected' : ''} onClick={() => changeMode('compress')}><Gauge size={14} /> Compress</button></div>
                   {mode === 'cut' ? (
-                    <div className="inspector-content"><p className="helper-copy">Marque o ponto de entrada e saída do trecho que será renderizado.</p><div className="control-heading"><label htmlFor="start-range">IN POINT</label><output>{formatTime(start)}</output></div><input id="start-range" className="precision-range" type="range" min="0" max={duration || 1} step="0.01" value={start} onChange={(event) => setStart(Math.min(Number(event.target.value), Math.max(0, end - 0.1)))} /><div className="control-heading second"><label htmlFor="end-range">OUT POINT</label><output>{formatTime(end)}</output></div><input id="end-range" className="precision-range" type="range" min="0" max={duration || 1} step="0.01" value={end} onChange={(event) => setEnd(Math.max(Math.min(duration, Number(event.target.value)), Math.min(duration, start + 0.1)))} /><div className="duration-readout"><span>SELECTED DURATION</span><b>{formatTime(selectedDuration)}</b></div></div>
+                    <div className="inspector-content"><p className="helper-copy">Marque o ponto de entrada e saída do trecho que será renderizado.</p><div className="control-heading"><label htmlFor="start-range">INÍCIO</label><output>{formatTime(start)}</output></div><input id="start-range" className="precision-range" type="range" min="0" max={duration || 1} step="0.01" value={start} onChange={(event) => setStart(Math.min(Number(event.target.value), Math.max(0, end - 0.1)))} /><div className="control-heading second"><label htmlFor="end-range">FIM</label><output>{formatTime(end)}</output></div><input id="end-range" className="precision-range" type="range" min="0" max={duration || 1} step="0.01" value={end} onChange={(event) => setEnd(Math.max(Math.min(duration, Number(event.target.value)), Math.min(duration, start + 0.1)))} /><div className="duration-readout"><span>DURAÇÃO DO TRECHO</span><b>{formatTime(selectedDuration)}</b></div></div>
                   ) : (
-                    <div className="inspector-content"><p className="helper-copy">Escolha o equilíbrio entre qualidade visual e tamanho final do arquivo.</p><div className="control-heading"><label>ENCODING PROFILE</label><output>H.264</output></div><div className="profile-list"><button className={quality === 'high' ? 'chosen' : ''} onClick={() => setQuality('high')}><span className="profile-radio" /><span><b>Quality</b><small>CRF 23 · Mais detalhes</small></span><em>01</em></button><button className={quality === 'balanced' ? 'chosen' : ''} onClick={() => setQuality('balanced')}><span className="profile-radio" /><span><b>Balanced</b><small>CRF 26 · Uso geral</small></span><em>02</em></button><button className={quality === 'small' ? 'chosen' : ''} onClick={() => setQuality('small')}><span className="profile-radio" /><span><b>Compact</b><small>CRF 28 · Arquivo menor</small></span><em>03</em></button></div></div>
+                    <div className="inspector-content"><p className="helper-copy">Escolha o equilíbrio entre qualidade visual e tamanho final do arquivo.</p><div className="control-heading"><label>PERFIL DE COMPRESSÃO</label><output>H.264</output></div><div className="profile-list"><button className={quality === 'high' ? 'chosen' : ''} onClick={() => setQuality('high')}><span className="profile-radio" /><span><b>Quality</b><small>CRF 23 · Mais detalhes</small></span><em>01</em></button><button className={quality === 'balanced' ? 'chosen' : ''} onClick={() => setQuality('balanced')}><span className="profile-radio" /><span><b>Balanced</b><small>CRF 26 · Uso geral</small></span><em>02</em></button><button className={quality === 'small' ? 'chosen' : ''} onClick={() => setQuality('small')}><span className="profile-radio" /><span><b>Compact</b><small>CRF 28 · Arquivo menor</small></span><em>03</em></button></div></div>
                   )}
                   <div className="source-file"><FileVideo size={17} /><div><b>{file.name}</b><small>{formatSize(file.size)} <span>•</span> MP4 SOURCE</small></div><button onClick={() => inputRef.current?.click()} title="Trocar arquivo" aria-label="Trocar arquivo"><FolderOpen size={15} /></button></div>
-                  <button className="render-button" disabled={busy || !!metadataError || !duration} onClick={exportVideo}>{busy ? <><LoaderCircle size={16} className="spin" /> RENDERING…</> : <><Zap size={16} /> {mode === 'cut' ? 'Render selected range' : 'Render compressed file'} <ArrowDownToLine size={15} /></>}</button>
+                  <button className="render-button" disabled={busy || !!metadataError || !duration} onClick={exportVideo}>{busy ? <><LoaderCircle size={16} className="spin" /> PROCESSANDO…</> : <><Zap size={16} /> {mode === 'cut' ? 'Exportar corte' : 'Exportar vídeo comprimido'} <ArrowDownToLine size={15} /></>}</button>
                   {busy && <div className="render-progress"><div className="progress-line"><span style={{ width: progress + '%' }} /></div><b>{progress}%</b></div>}
-                  {output && <div className="export-result"><span className="result-icon"><Check size={15} /></span><div><b>Export ready</b><small>{output.name} · {formatSize(output.size)}</small></div><button onClick={download} aria-label="Baixar arquivo"><ArrowDownToLine size={16} /></button></div>}
+                  {output && <div className="export-result"><span className="result-icon"><Check size={15} /></span><div><b>Arquivo pronto</b><small>{output.name} · {formatSize(output.size)}</small></div><button onClick={download} aria-label="Baixar arquivo"><ArrowDownToLine size={16} /></button></div>}
                 </section>
               </div>
 
               <section className="timeline-panel panel">
-                <div className="panel-heading"><div><span className="section-index">03 / SEQUENCE</span><h2>Timeline</h2></div><div className="timeline-tools"><span>{formatTime(duration)} TOTAL</span><button onClick={() => { setStart(0); setEnd(duration); seek(0) }}><Maximize2 size={13} /> Reset range</button></div></div>
+                <div className="panel-heading"><div><span className="section-index">03 / SEQUENCE</span><h2>Linha do tempo</h2></div><div className="timeline-tools"><span>{formatTime(duration)} TOTAL</span><button onClick={() => { setStart(0); setEnd(duration); seek(0) }}><Maximize2 size={13} /> Restaurar seleção</button></div></div>
                 <div className="ruler"><span>00:00</span><span>{formatTime(duration * .25)}</span><span>{formatTime(duration * .5)}</span><span>{formatTime(duration * .75)}</span><span>{formatTime(duration)}</span></div>
                 <div className="sequence-track"><div className="sequence-clip"><div className="unselected-range" style={{ left: duration ? start / duration * 100 + '%' : '0%', right: duration ? (1 - end / duration) * 100 + '%' : '0%' }} /><div className="sequence-title"><Film size={13} />{file.name}</div><div className="sequence-playhead" style={{ left: progressPosition + '%' }} /><span className="in-handle" style={{ left: duration ? start / duration * 100 + '%' : '0%' }} /><span className="out-handle" style={{ left: duration ? end / duration * 100 + '%' : '100%' }} /></div></div>
-                <div className="timeline-footer"><span><i /> ACTIVE RANGE</span><b>{formatTime(start)} — {formatTime(end)}</b><span className="timeline-hint">DRAG THE RANGE CONTROLS IN INSPECTOR</span></div>
+                <div className="timeline-footer"><span><i /> TRECHO SELECIONADO</span><b>{formatTime(start)} — {formatTime(end)}</b><span className="timeline-hint">AJUSTE INÍCIO E FIM AO LADO</span></div>
               </section>
             </>
           )}
-          <footer className="studio-footer"><span>© SARAS CUT / 2026</span><span>DESIGNED FOR THE FRAME <i>✳</i> BUILT FOR PRIVACY</span></footer>
+          <footer className="studio-footer"><span>© SARAS CUT / 2026</span><span>SEUS VÍDEOS FICAM NO SEU DISPOSITIVO</span></footer>
         </section>
       </div>
       <input ref={inputRef} className="visually-hidden" type="file" accept="video/mp4,.mp4" onChange={(event) => { loadFile(event.target.files?.[0]); event.target.value = '' }} />
