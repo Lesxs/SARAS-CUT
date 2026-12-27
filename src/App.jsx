@@ -165,7 +165,6 @@ export default function App() {
       const suffix = mode === 'cut' ? '_cortado' : '_comprimido'
       const finishedFile = { url: resultUrl, size: blob.size, name: cleanName(file.name) + suffix + '.mp4' }
       setOutput(finishedFile)
-      triggerDownload(finishedFile)
       setProgress(100)
       setStatus('Exportação concluída')
     } catch (error) {
@@ -180,19 +179,6 @@ export default function App() {
       setBusy(false)
     }
   }
-
-  const triggerDownload = (result) => {
-    if (!result?.url) return
-    const anchor = document.createElement('a')
-    anchor.href = result.url
-    anchor.download = result.name
-    anchor.style.display = 'none'
-    document.body.appendChild(anchor)
-    anchor.click()
-    window.setTimeout(() => anchor.remove(), 1000)
-  }
-
-  const download = () => triggerDownload(output)
 
   const changeMode = (nextMode) => {
     setMode(nextMode)
@@ -290,7 +276,7 @@ export default function App() {
                   <div className="source-file"><FileVideo size={17} /><div><b>{file.name}</b><small>{formatSize(file.size)} <span>•</span> MP4 SOURCE</small></div><button onClick={() => inputRef.current?.click()} title="Trocar arquivo" aria-label="Trocar arquivo"><FolderOpen size={15} /></button></div>
                   <button className="render-button" disabled={busy || !!metadataError || !duration} onClick={exportVideo}>{busy ? <><LoaderCircle size={16} className="spin" /> PROCESSANDO…</> : <><Zap size={16} /> {mode === 'cut' ? 'Exportar corte' : 'Exportar vídeo comprimido'} <ArrowDownToLine size={15} /></>}</button>
                   {busy && <div className="render-progress"><div className="progress-line"><span style={{ width: progress + '%' }} /></div><b>{progress}%</b></div>}
-                  {output && <div className="export-result"><span className="result-icon"><Check size={15} /></span><div><b>MP4 exportado</b><small>{output.name} · {formatSize(output.size)}</small></div><button className="download-result" onClick={download} aria-label="Baixar arquivo MP4"><ArrowDownToLine size={15} /> Baixar MP4</button></div>}
+                  {output && <div className="export-result"><span className="result-icon"><Check size={15} /></span><div><b>MP4 exportado</b><small>{output.name} · {formatSize(output.size)}</small></div><a className="download-result" href={output.url} download={output.name} aria-label="Baixar arquivo MP4"><ArrowDownToLine size={15} /> Baixar MP4</a></div>}
                 </section>
               </div>
 
