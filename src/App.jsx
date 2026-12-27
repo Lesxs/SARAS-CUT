@@ -261,6 +261,25 @@ export default function App() {
             <div className="project-index"><span>PROJECT</span><b>SC—001</b></div>
           </div>
 
+          <section className="quick-tools" aria-label="Ferramentas adicionais">
+            <div className="quick-tools-heading">
+              <span className="section-index">FERRAMENTAS ADICIONAIS</span>
+              <span>UTILITÁRIOS</span>
+            </div>
+            <div className="quick-tools-grid">
+              <button type="button" className="quick-tool-card" onClick={() => setActiveTool('image')}>
+                <span className="quick-tool-icon"><FileVideo size={19} /></span>
+                <span className="quick-tool-copy"><strong>Comprimir imagem</strong><small>Reduza o tamanho de JPG, PNG e WebP.</small></span>
+                <ChevronRight className="quick-tool-arrow" size={17} />
+              </button>
+              <button type="button" className="quick-tool-card" onClick={() => setActiveTool('merge')}>
+                <span className="quick-tool-icon"><Film size={19} /></span>
+                <span className="quick-tool-copy"><strong>Unir vídeos</strong><small>Combine vários arquivos MP4 em um só.</small></span>
+                <ChevronRight className="quick-tool-arrow" size={17} />
+              </button>
+            </div>
+          </section>
+
           {!file ? (
             <div className={'import-panel ' + (dragging ? 'is-dragging' : '')} onDragOver={(event) => { event.preventDefault(); setDragging(true) }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }} onDrop={(event) => { event.preventDefault(); setDragging(false); loadFile(event.dataTransfer.files?.[0]) }}>
               <div className="import-grid" />
