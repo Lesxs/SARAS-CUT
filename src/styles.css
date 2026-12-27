@@ -108,3 +108,22 @@ button:disabled{filter:saturate(.55)}
 .merge-order{display:flex;gap:4px}.merge-order button{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;color:#aab6ca;background:#ffffff06}.merge-order button:hover:not(:disabled){border-color:#9e8cff77;color:#e1d9ff}.merge-order button:disabled{opacity:.3}
 .tool-window>.tool-note{margin:12px 0}
 @media(max-width:600px){.tool-overlay{padding:9px}.tool-window{padding:15px;max-height:94vh}.image-tool-grid{grid-template-columns:1fr}.image-preview{min-height:150px;max-height:220px}.image-preview img{max-height:210px}.tool-header h2{font-size:16px}}
+
+
+/* Quick access to secondary tools — visible on desktop and mobile */
+.quick-tools{margin:0 2px 18px;padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(115deg,#111827d9,#0d1421d9);box-shadow:0 12px 34px #0002,inset 0 1px #ffffff08}
+.quick-tools-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.quick-tools-heading .section-index{color:#a99aff;font:9px var(--mono);letter-spacing:1.2px}
+.quick-tools-heading>span:last-child{color:#64728c;font:8px var(--mono);letter-spacing:1px}
+.quick-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-tool-card{min-width:0;min-height:68px;display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #8290b126;border-radius:8px;text-align:left;background:linear-gradient(115deg,#171f31,#101827);transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+.quick-tool-card:hover{border-color:#a18cff80;background:linear-gradient(115deg,#22233d,#142238);box-shadow:0 7px 22px #0003,0 0 18px #8e78ed12;transform:translateY(-1px)}
+.quick-tool-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid #9b87ff38;border-radius:8px;color:#c2b5ff;background:#806be51c}
+.quick-tool-copy{min-width:0;flex:1}
+.quick-tool-copy strong,.quick-tool-copy small{display:block}
+.quick-tool-copy strong{color:#e1e7f3;font-size:11px;font-weight:700}
+.quick-tool-copy small{margin-top:4px;color:#8794ab;font-size:9px;line-height:1.45}
+.quick-tool-arrow{flex:none;color:#8995ad;transition:transform .18s,color .18s}
+.quick-tool-card:hover .quick-tool-arrow{color:#c8bcff;transform:translateX(2px)}
+.quick-tool-card:focus-visible{outline:2px solid #a58fff;outline-offset:3px}
+@media(max-width:760px){.quick-tools{margin:0 0 15px;padding:12px}.quick-tools-grid{grid-template-columns:1fr;gap:8px}.quick-tool-card{min-height:64px;padding:10px 11px}}
